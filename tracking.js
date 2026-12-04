@@ -55,8 +55,9 @@
 
   window.pkTrack = { lead: trackLead, schedule: trackSchedule };
 
-  /* A Calendly booking (popup or inline embed) is the "call booked" moment.
-     Count each booking once per page, keyed by its event URI when Calendly
+  /* A Calendly booking (popup or inline embed) is both the demo request and
+     the "call booked" moment (the site has no separate demo form), so it
+     fires Lead and Schedule. Count each booking once per page, keyed by its event URI when Calendly
      sends one. lp.js listens for the same message to redirect to /lp/thanks. */
   var counted = {};
   window.addEventListener('message', function (e) {
@@ -67,6 +68,7 @@
       var key = (p && p.event && p.event.uri) || 'booking';
       if (counted[key]) return;
       counted[key] = true;
+      trackLead();
       trackSchedule();
     } catch (_) { /* never throw */ }
   });
