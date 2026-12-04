@@ -359,15 +359,26 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
 <img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=9882162&fmt=gif" />
 </noscript>
 
-<!-- Fire LinkedIn conversion when a Calendly demo is booked -->
+<!-- Meta Pixel Code -->
 <script>
-window.addEventListener('message', function(e) {
-  if (e.origin.indexOf('calendly.com') === -1) return;
-  if (e.data && e.data.event === 'calendly.event_scheduled') {
-    window.lintrk && window.lintrk('track', { conversion_id: 31295218 });
-  }
-});
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1147870881217454');
+fbq('track', 'PageView');
 </script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1147870881217454&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+<!-- Demo-booked conversions (LinkedIn + Meta) when Calendly reports a booking -->
+<script src="/tracking.js?v=1"></script>
 
 </body>
 </html>

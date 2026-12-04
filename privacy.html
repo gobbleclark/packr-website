@@ -130,6 +130,7 @@
 
     <h2>5. Cookies and Similar Technologies</h2>
     <p>We and our service providers may use cookies, pixels, local storage, and similar technologies to operate the Services, remember preferences, measure performance, and understand how the Services are used. You can control cookies through your browser settings. Disabling certain cookies may limit functionality of the Services.</p>
+    <p>We use the LinkedIn Insight Tag and the Meta Pixel to measure the performance of our advertising, for example whether a visit from an ad led to a booked demo. These tools may set cookies and send information about your visit to LinkedIn and Meta. You can manage ad preferences in your LinkedIn and Meta account settings, or block these cookies in your browser.</p>
     <p>Where required by law, we will obtain consent before using non-essential cookies.</p>
 
     <h2>6. Data Retention</h2>
@@ -224,15 +225,26 @@ s.parentNode.insertBefore(b, s);})(window.lintrk);
 <img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=9882162&fmt=gif" />
 </noscript>
 
-<!-- Fire LinkedIn conversion when a Calendly demo is booked -->
+<!-- Meta Pixel Code -->
 <script>
-window.addEventListener('message', function(e) {
-  if (e.origin.indexOf('calendly.com') === -1) return;
-  if (e.data && e.data.event === 'calendly.event_scheduled') {
-    window.lintrk && window.lintrk('track', { conversion_id: 31295218 });
-  }
-});
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1147870881217454');
+fbq('track', 'PageView');
 </script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1147870881217454&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+<!-- Demo-booked conversions (LinkedIn + Meta) when Calendly reports a booking -->
+<script src="/tracking.js?v=1"></script>
 
 </body>
 </html>
