@@ -1,0 +1,110 @@
+/* /booked — demo booked thank-you page. Builds on styles.css tokens. */
+
+/* ---- Confirmation hero (dark) ---- */
+.bk-hero { padding: 120px 56px 96px; }
+.bk-hero-inner { max-width: 960px; margin: 0 auto; }
+.bk-chip { gap: 8px; background: rgba(240, 238, 226, 0.1); color: var(--gold-bright); }
+.bk-hero h1 { font-size: clamp(44px, 7vw, 92px); line-height: 1; margin: 28px 0 22px; }
+.bk-when {
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--chip-dark-line);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--on-dark);
+}
+.bk-when[hidden] { display: none; }
+.bk-sub { font-size: clamp(17px, 1.7vw, 20px); line-height: 1.55; color: var(--on-dark-muted); max-width: 620px; margin: 0; }
+
+/* ---- Sections ---- */
+.bk-section { padding-top: 96px; padding-bottom: 96px; }
+.bk-h2 { font-size: clamp(32px, 3.4vw, 44px); margin: 16px 0 28px; }
+.bk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ---- Video placeholder ---- */
+.bk-video { margin: 0; }
+.bk-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgba(232, 168, 61, 0.16), transparent 55%),
+    linear-gradient(135deg, var(--surface-dark), #33332A);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  box-shadow: 0 1px 3px rgba(25,25,18,0.08), 0 24px 60px -28px rgba(25,25,18,0.45);
+}
+.bk-video-frame video,
+.bk-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.bk-video-play {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: var(--linen);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 4px;
+}
+.bk-video-soon { color: var(--on-dark-muted); letter-spacing: 0.14em; }
+.bk-video-label { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.bk-video-label .pk-micro { color: var(--muted); letter-spacing: 0.12em; }
+.bk-video-label strong { font-size: 19px; letter-spacing: -0.01em; }
+
+/* ---- What we'll cover ---- */
+.bk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.bk-list li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; }
+.bk-list-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--moss-tint);
+  color: var(--moss-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bk-list h3 { font-size: 18px; font-weight: 700; margin: 2px 0 6px; letter-spacing: -0.01em; }
+.bk-list p { font-size: 15.5px; line-height: 1.6; color: var(--ash); margin: 0; }
+
+/* ---- Have handy ---- */
+.bk-handy { max-width: 1200px; margin: 0 auto; padding: 56px; }
+.bk-handy .bk-h2 { margin-top: 0; }
+.bk-handy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.bk-handy-list li { border-top: 1px solid var(--hair-strong); padding-top: 18px; }
+.bk-handy-list .pk-micro { color: var(--moss); }
+.bk-handy-list strong { display: block; font-size: 18px; margin: 10px 0 6px; letter-spacing: -0.01em; }
+.bk-handy-list p { font-size: 15px; line-height: 1.6; color: var(--ash); margin: 0; }
+
+@media (max-width: 960px) {
+  .bk-hero { padding: 96px 32px 72px; }
+  .bk-grid { grid-template-columns: 1fr; gap: 48px; }
+  .bk-handy { padding: 40px 32px; }
+  .bk-handy-list { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (max-width: 600px) {
+  .bk-hero { padding: 84px 20px 56px; }
+  .bk-section { padding-top: 60px; padding-bottom: 60px; }
+  .bk-handy { padding: 32px 22px; }
+}

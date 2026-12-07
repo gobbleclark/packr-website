@@ -17,12 +17,22 @@
 
   /* ---- Calendly popup interception ----
      Opens any calendly.com link as a modal instead of navigating.
-     Falls back to a normal link if the widget script hasn't loaded. */
+     Falls back to a normal link if the widget script hasn't loaded.
+     The visit's ad UTM tags (kept by tracking.js) ride along in Calendly's
+     `utm` option; with none, Calendly opens exactly as before. */
+  const calendlyOptions = (url) => {
+    const opts = { url };
+    try {
+      const utm = window.pkUtm && window.pkUtm.calendly(url);
+      if (utm) opts.utm = utm;
+    } catch (_) { /* open without tags */ }
+    return opts;
+  };
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href*="calendly.com"]');
     if (!link || typeof Calendly === 'undefined') return;
     e.preventDefault();
-    Calendly.initPopupWidget({ url: link.href });
+    Calendly.initPopupWidget(calendlyOptions(link.href));
   });
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

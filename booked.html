@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#23231A">
+
+<!-- /booked: thank-you page after a demo is booked.
+     Two ways in:
+       1. The Calendly popup on this site. tracking.js fires Schedule when
+          Calendly reports the booking, marks the tab, then sends the visitor
+          here with ?src=popup. This page fires only its PageView.
+       2. Calendly's own "redirect after booking" (bookings made on
+          calendly.com, outside the popup). Calendly appends the booking
+          details; booked.js fires Schedule once for it, guarded by a
+          sessionStorage flag so a reload never counts it again.
+     This first script reads Calendly's details into memory and strips them
+     from the address bar before any tracking script loads, so the invitee's
+     name and email never reach Meta, LinkedIn or analytics in the page URL. -->
+<script>
+(function () {
+  var b = { params: {} };
+  try {
+    var q = new URLSearchParams(location.search);
+    ['src', 'invitee_uuid', 'event_type_uuid', 'invitee_email', 'assigned_to',
+     'invitee_first_name', 'invitee_full_name', 'event_start_time'].forEach(function (k) {
+      var v = q.get(k);
+      if (v) b.params[k] = v.slice(0, 200);
+    });
+    if (location.search && history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+  } catch (_) { /* keep the page working */ }
+  window.__pkBooked = b;
+})();
+</script>
+
+<title>Your demo is booked | Packr</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Your Packr demo is booked.">
+
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-ink.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-shadow-ink.png">
+<link rel="apple-touch-icon" href="/assets/icon-shadow-ink.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/styles.css?v=4">
+<link rel="stylesheet" href="/booked.css?v=1">
+<script src="/site.js?v=3" defer></script>
+<script src="https://d2mvefebd70kbz.cloudfront.net/scripts/01a20a96-398c-7bc1-8d61-1cf244f1e3a0.js" async></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<nav class="pk-nav" id="nav">
+  <div class="pk-nav-inner">
+    <a href="/" class="pk-wordmark" aria-label="Packr home">
+      <img src="/assets/icon-shadow-ink.png" alt="" class="pk-wordmark-icon">
+      <span class="pk-wordmark-text">Packr</span>
+    </a>
+    <div class="pk-nav-links">
+      <a href="/">Home</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/partners">Partners</a>
+      <a href="https://docs.packr.io/" target="_blank" rel="noopener">Docs</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <a href="https://app.packr.io/login" target="_blank" rel="noopener" class="pk-btn pk-btn-ghost">Login</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================================================
+     1 · CONFIRMATION — dark
+     ============================================================ -->
+<div class="pk-surface-dark bk-hero">
+  <section class="bk-hero-inner">
+    <span class="pk-chip-deck bk-chip"><svg class="ic" width="13" height="13"><use href="#i-check"/></svg> Demo booked</span>
+    <h1 class="pk-display" id="bk-title">Your demo is <em>booked.</em></h1>
+    <p class="bk-when" id="bk-when" hidden></p>
+    <p class="bk-sub">Your calendar invite and meeting link are on their way from Calendly. Need a different time? Use the reschedule link in that email.</p>
+  </section>
+</div>
+
+<!-- ============================================================
+     2 · VIDEO + WHAT WE'LL COVER — cream
+     ============================================================ -->
+<section class="pk-section bk-section">
+  <div class="bk-grid">
+    <div>
+      <!-- Video placeholder. To add the video, set data-video-src to an MP4
+           URL or a YouTube / Vimeo / Loom embed URL; booked.js swaps it in. -->
+      <figure class="bk-video" data-video-src="" aria-label="Watch this before the call, 2 minutes">
+        <div class="bk-video-frame">
+          <span class="bk-video-play" aria-hidden="true"><svg width="26" height="26"><use href="#i-play"/></svg></span>
+          <span class="pk-micro bk-video-soon">Video coming soon</span>
+        </div>
+        <figcaption class="bk-video-label">
+          <span class="pk-micro">Before the call</span>
+          <strong>Watch this before the call (2 min)</strong>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div>
+      <span class="pk-eyebrow">Your demo</span>
+      <h2 class="pk-display bk-h2">What we'll cover in <em>your demo</em></h2>
+      <ul class="bk-list">
+        <li>
+          <span class="bk-list-icon" aria-hidden="true"><svg width="20" height="20"><use href="#i-grid"/></svg></span>
+          <div>
+            <h3>Every brand in one workspace</h3>
+            <p>Each brand you ship for gets its own channel, contacts and SLA, all inside one Packr workspace. No more juggling Slack workspaces and inboxes.</p>
+          </div>
+        </li>
+        <li>
+          <span class="bk-list-icon" aria-hidden="true"><svg width="20" height="20"><use href="#i-truck"/></svg></span>
+          <div>
+            <h3>Your WMS, right next to the conversation</h3>
+            <p>Packr syncs with your WMS, so the order details (status, holds, shipments, errors) sit beside the message about that order.</p>
+          </div>
+        </li>
+        <li>
+          <span class="bk-list-icon" aria-hidden="true"><svg width="20" height="20"><use href="#i-spark"/></svg></span>
+          <div>
+            <h3>Pax, the AI assistant</h3>
+            <p>Pax answers where-is-my-order requests from live order data and manages holds for your team, with every action in an audit trail.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="pk-divider"></div>
+
+<!-- ============================================================
+     3 · HAVE HANDY — cream
+     ============================================================ -->
+<section class="pk-section bk-section">
+  <div class="bk-handy pk-card">
+    <h2 class="pk-display bk-h2">To get the most from the call, <em>have handy:</em></h2>
+    <ol class="bk-handy-list">
+      <li><span class="pk-micro">01</span><strong>Which WMS you use</strong><p>ShipHero, or whichever platform runs your warehouse.</p></li>
+      <li><span class="pk-micro">02</span><strong>Roughly how many brands you support</strong><p>A ballpark count of the brands or clients you ship for.</p></li>
+      <li><span class="pk-micro">03</span><strong>Your current support tools</strong><p>Slack, email, a helpdesk: wherever brand questions land today.</p></li>
+    </ol>
+  </div>
+</section>
+
+<div class="pk-divider"></div>
+
+<!-- ============================================================
+     4 · FAQ — cream
+     ============================================================ -->
+<section class="pk-section bk-section" id="faq">
+  <div class="pk-faq-wrap">
+    <div class="pk-faq-head">
+      <span class="pk-eyebrow">FAQ</span>
+      <h2 class="pk-display">Before your <em>call</em></h2>
+    </div>
+    <div>
+      <details class="pk-faq-item" open>
+        <summary class="pk-faq-q">How long is the call?<span class="pk-faq-icon" aria-hidden="true"></span></summary>
+        <p class="pk-faq-a">30 minutes. We'll spend it on your brands and your orders, not on slides.</p>
+      </details>
+      <details class="pk-faq-item">
+        <summary class="pk-faq-q">Who should join?<span class="pk-faq-icon" aria-hidden="true"></span></summary>
+        <p class="pk-faq-a">Whoever answers your brands today: your customer service lead, an account manager or your operations lead. Forward the calendar invite to anyone you'd like on the call.</p>
+      </details>
+      <details class="pk-faq-item">
+        <summary class="pk-faq-q">Is there a free trial?<span class="pk-faq-icon" aria-hidden="true"></span></summary>
+        <p class="pk-faq-a">Yes, 30-day free trial, no contracts.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="pk-footer">
+  <div>
+    <a href="/" class="pk-wordmark lg" aria-label="Packr home">
+      <img src="/assets/icon-shadow-ink.png" alt="" class="pk-wordmark-icon">
+      <span class="pk-wordmark-text">Packr</span>
+    </a>
+    <p class="pk-footer-tagline">Make customer support your competitive advantage.</p>
+  </div>
+  <div>
+    <h5>Product</h5>
+    <ul><li><a href="/#chat">Chat</a></li><li><a href="/#pax">Pax AI</a></li><li><a href="/#analytics">Analytics &amp; SLA</a></li><li><a href="/#tasks">Tasks &amp; Holds</a></li></ul>
+  </div>
+  <div>
+    <h5>Company</h5>
+    <ul><li><a href="/#feedback">Customers</a></li><li><a href="/partners">Partners</a></li><li><a href="mailto:hello@packr.io">Contact</a></li><li><a href="https://app.packr.io/login" target="_blank" rel="noopener">Login</a></li></ul>
+  </div>
+  <div>
+    <h5>Resources</h5>
+    <ul><li><a href="/pricing">Pricing</a></li><li><a href="https://docs.packr.io/" target="_blank" rel="noopener">Docs</a></li></ul>
+  </div>
+</footer>
+<div class="pk-footer-bottom">
+  <span>© 2026 Packr, Inc.</span>
+  <div style="display:flex;gap:20px">
+    <a href="/privacy" style="color:var(--muted);text-decoration:none">Privacy Policy</a>
+    <a href="/terms" style="color:var(--muted);text-decoration:none">Terms</a>
+  </div>
+</div>
+
+<!-- LinkedIn Insight Tag (page view only; the booking conversion fires where the booking happens) -->
+<script type="text/javascript">
+_linkedin_partner_id = "9882162";
+window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+</script><script type="text/javascript">
+(function(l) {
+if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
+window.lintrk.q=[]}
+var s = document.getElementsByTagName("script")[0];
+var b = document.createElement("script");
+b.type = "text/javascript";b.async = true;
+b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
+s.parentNode.insertBefore(b, s);})(window.lintrk);
+</script>
+<noscript>
+<img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=9882162&fmt=gif" />
+</noscript>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1798575798074570');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1798575798074570&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
+<!-- pkTrack (Schedule only for a direct Calendly redirect; see booked.js) -->
+<script src="/tracking.js?v=3"></script>
+<script src="/booked.js?v=1"></script>
+
+</body>
+</html>

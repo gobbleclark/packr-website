@@ -94,19 +94,29 @@
 <script>
 (() => {
   const CAL_URL = 'https://calendly.com/packr-demo/30min';
+  // The visit's ad UTM tags (kept by tracking.js), or none.
+  const calOptions = () => {
+    const opts = { url: CAL_URL };
+    try {
+      const utm = window.pkUtm && window.pkUtm.calendly(CAL_URL);
+      if (utm) opts.utm = utm;
+    } catch (_) { /* open without tags */ }
+    return opts;
+  };
 
   // Open the Calendly popup as soon as the widget script is ready.
   let opened = false;
   const open = () => {
     if (opened || typeof Calendly === 'undefined') return;
     opened = true;
-    Calendly.initPopupWidget({ url: CAL_URL });
+    Calendly.initPopupWidget(calOptions());
   };
 
   // widget.js loads async, so poll briefly until Calendly is defined.
   const started = performance.now();
   const timer = setInterval(() => {
-    if (typeof Calendly !== 'undefined') { clearInterval(timer); open(); }
+    // Also wait for the page to finish parsing so tracking.js has read the UTM tags.
+    if (typeof Calendly !== 'undefined' && window.pkUtm) { clearInterval(timer); open(); }
     else if (performance.now() - started > 8000) { clearInterval(timer); } // give up quietly; button still works
   }, 100);
 
@@ -114,7 +124,7 @@
   document.getElementById('sd-book').addEventListener('click', (e) => {
     if (typeof Calendly === 'undefined') return; // fall back to the normal link
     e.preventDefault();
-    Calendly.initPopupWidget({ url: CAL_URL });
+    Calendly.initPopupWidget(calOptions());
   });
 })();
 </script>
@@ -157,7 +167,7 @@ src="https://www.facebook.com/tr?id=1798575798074570&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 
 <!-- Demo-booked conversions (LinkedIn + Meta) when Calendly reports a booking -->
-<script src="/tracking.js?v=2"></script>
+<script src="/tracking.js?v=3"></script>
 
 </body>
 </html>
