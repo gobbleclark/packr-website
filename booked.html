@@ -104,16 +104,19 @@
 <section class="pk-section bk-section">
   <div class="bk-grid">
     <div>
-      <!-- Video placeholder. To add the video, set data-video-src to an MP4
-           URL or a YouTube / Vimeo / Loom embed URL; booked.js swaps it in. -->
-      <figure class="bk-video" data-video-src="" aria-label="Watch this before the call, 2 minutes">
+      <!-- Video before the call. booked.js can also swap in a YouTube / Vimeo /
+           Loom embed: set data-video-src on the figure to its embed URL. -->
+      <figure class="bk-video has-video" data-video-src="">
         <div class="bk-video-frame">
-          <span class="bk-video-play" aria-hidden="true"><svg width="26" height="26"><use href="#i-play"/></svg></span>
-          <span class="pk-micro bk-video-soon">Video coming soon</span>
+          <video controls playsinline preload="metadata"
+                 poster="/assets/video/before-the-call-poster.jpg"
+                 aria-label="Watch this before the call, 40 seconds">
+            <source src="/assets/video/before-the-call.mp4" type="video/mp4">
+          </video>
         </div>
         <figcaption class="bk-video-label">
           <span class="pk-micro">Before the call</span>
-          <strong>Watch this before the call (2 min)</strong>
+          <strong>Watch this before the call (40 sec)</strong>
         </figcaption>
       </figure>
     </div>
