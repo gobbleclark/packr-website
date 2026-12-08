@@ -37,6 +37,10 @@
       // could not be told apart from a new booking.
       if (!load(key) && store(key, String(Date.now()))) {
         window.pkTrack.metaSchedule();
+        try {
+          if (window.posthog) window.posthog.capture('demo_booked', { booking_source: 'calendly_redirect' });
+          if (typeof window.clarity === 'function') window.clarity('event', 'demo_booked');
+        } catch (_) { /* ignore */ }
       }
     }
   } catch (_) { /* never throw */ }

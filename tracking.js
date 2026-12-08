@@ -8,6 +8,15 @@
    window.pkTrack.metaSchedule()  Meta "Schedule" only (the /booked fallback)
    window.pkUtm.calendly(url)     the visit's UTM tags in Calendly's embed shape
 
+   It also sends the booking funnel to PostHog and Clarity (analytics.js):
+     demo_cta_clicked    a Calendly link clicked (label + page section)
+     signup_cta_clicked  an app.packr.io/start link clicked
+     calendly_viewed     the Calendly scheduler showed its calendar
+     calendly_time_picked  a date and time chosen
+     demo_booked         the booking went through
+   Every PostHog event carries the visit's utm_* tags; Clarity sessions are
+   tagged with them.
+
    Each track call returns the Meta eventID (or null), for the Conversions API later. */
 (function () {
   'use strict';
@@ -40,6 +49,19 @@
   function meta(event, params, eventID) {
     try {
       if (typeof window.fbq === 'function') window.fbq('track', event, params, { eventID: eventID });
+    } catch (_) { /* blocked or broken — ignore */ }
+  }
+
+  /* Funnel event to PostHog (send_instantly so it leaves before a redirect)
+     and to Clarity, where it marks the session for filtering recordings. */
+  function ph(event, props, now) {
+    try {
+      if (window.posthog && typeof window.posthog.capture === 'function') {
+        window.posthog.capture(event, props || {}, now ? { send_instantly: true } : undefined);
+      }
+    } catch (_) { /* blocked or broken — ignore */ }
+    try {
+      if (typeof window.clarity === 'function') window.clarity('event', event);
     } catch (_) { /* blocked or broken — ignore */ }
   }
 
@@ -122,6 +144,57 @@
 
   window.pkUtm = { calendly: calendlyUtm };
 
+  /* The visit's tags ride on every PostHog event for this session, so a
+     booking three pages after the ad landing still credits that ad. */
+  try {
+    if (Object.keys(utm).length && window.posthog && window.posthog.register_for_session) {
+      window.posthog.register_for_session(utm);
+    }
+  } catch (_) { /* ignore */ }
+  try {
+    if (typeof window.clarity === 'function') {
+      Object.keys(utm).forEach(function (k) { window.clarity('set', k, utm[k]); });
+    }
+  } catch (_) { /* ignore */ }
+
+  /* ---- CTA clicks (PostHog) ----
+     Capture phase, so it runs before site.js swaps the link for the popup. */
+  function ctaWhere(a) {
+    try {
+      var sec = a.closest('section[id], header, nav, footer, [data-lp-section]');
+      if (!sec) return '';
+      return sec.id || sec.getAttribute('data-lp-section') || sec.tagName.toLowerCase();
+    } catch (_) { return ''; }
+  }
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var kind = a.href.indexOf('calendly.com') !== -1 ? 'demo_cta_clicked'
+        : a.href.indexOf('app.packr.io/start') !== -1 ? 'signup_cta_clicked' : '';
+      if (!kind) return;
+      ph(kind, {
+        cta_label: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+        cta_section: ctaWhere(a)
+      });
+    } catch (_) { /* never throw */ }
+  }, true);
+
+  /* ---- Calendly steps (PostHog) ----
+     Calendly reports each step of its scheduler by postMessage; booking
+     itself is handled (and sent as demo_booked) below. */
+  var CALENDLY_STEPS = {
+    'calendly.event_type_viewed': 'calendly_viewed',
+    'calendly.date_and_time_selected': 'calendly_time_picked'
+  };
+  window.addEventListener('message', function (e) {
+    try {
+      if (!e.origin || e.origin.indexOf('calendly.com') === -1 || !e.data) return;
+      var step = CALENDLY_STEPS[e.data.event];
+      if (step) ph(step);
+    } catch (_) { /* never throw */ }
+  });
+
   /* ---- Booking → conversions → /booked ----
      A Calendly booking (popup or inline embed) is both the demo request and
      the "call booked" moment (the site has no separate demo form), so it
@@ -161,6 +234,11 @@
       var key = (p && p.event && p.event.uri) || 'booking';
       if (counted[key]) return;
       counted[key] = true;
+      ph('demo_booked', {
+        booking_source: document.body.hasAttribute('data-lp') ? 'landing_page' : 'popup',
+        calendly_event_uri: pick(p, 'event.uri'),
+        calendly_invitee_uri: pick(p, 'invitee.uri')
+      }, true);
       trackLead();
       var eventID = trackSchedule();
       store(POPUP_FIRED, JSON.stringify({ at: Date.now(), eventID: eventID }));
