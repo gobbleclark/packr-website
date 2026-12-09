@@ -1,4 +1,4 @@
-/* Packr — site analytics: PostHog, Vercel Web Analytics, Microsoft Clarity.
+/* Packr — site analytics: PostHog, Vercel Web Analytics, Microsoft Clarity, Apollo.io.
 
    PostHog site analytics. Loaded in every page's <head>, before
    tracking.js, so window.posthog exists (as a queueing stub) for anything
@@ -104,5 +104,24 @@
     s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
     var first = document.getElementsByTagName('script')[0];
     first.parentNode.insertBefore(s, first);
+  } catch (_) { /* never break a page */ }
+})();
+
+/* Apollo.io website visitor tracking — shows which companies visit the site
+   (Apollo → Website Visitors). Apollo's own snippet, unchanged apart from
+   the guards: the loader is async + defer so it never blocks rendering, and
+   window.__pkApolloInit makes sure it runs once per page load even if this
+   file were somehow evaluated twice. Only on packr.io, like the tools above,
+   so local and preview visits don't show up as company visits. */
+(function () {
+  'use strict';
+  try {
+    if (!/(^|\.)packr\.io$/.test(window.location.hostname)) return;
+    if (window.__pkApolloInit) return;
+    window.__pkApolloInit = true;
+    function initApollo(){var n=Math.random().toString(36).substring(7),o=document.createElement("script");
+    o.src="https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache="+n,o.async=!0,o.defer=!0,
+    o.onload=function(){window.trackingFunctions.onLoad({appId:"6a8b3924468ca700205e7493"})},
+    document.head.appendChild(o)}initApollo();
   } catch (_) { /* never break a page */ }
 })();
