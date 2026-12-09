@@ -187,10 +187,16 @@
     'calendly.event_type_viewed': 'calendly_viewed',
     'calendly.date_and_time_selected': 'calendly_time_picked'
   };
+  /* site.js builds the Calendly modal's frame before the click, hidden, and
+     that frame reports "viewed" as soon as it loads. Skip it here; site.js
+     calls pkTrack.calendlyViewed() when the modal first shows it. */
+  window.pkTrack.calendlyViewed = function () { ph('calendly_viewed'); };
   window.addEventListener('message', function (e) {
     try {
       if (!e.origin || e.origin.indexOf('calendly.com') === -1 || !e.data) return;
       var step = CALENDLY_STEPS[e.data.event];
+      if (step === 'calendly_viewed' && window.pkCal &&
+          window.pkCal.isHiddenFrame(e.source)) return;
       if (step) ph(step);
     } catch (_) { /* never throw */ }
   });

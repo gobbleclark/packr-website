@@ -15,11 +15,22 @@
     onNavScroll();
   }
 
-  /* ---- Calendly popup interception ----
-     Opens any calendly.com link as a modal instead of navigating.
-     Falls back to a normal link if the widget script hasn't loaded.
+  /* ---- Calendly modal ----
+     Any calendly.com link opens Calendly in a modal instead of navigating.
+     Calendly's booking page takes ~4 s to show its times, so the frame is
+     built ahead of the click, hidden: when the visitor points at, focuses
+     or touches a Calendly link, or once the page has sat idle a few
+     seconds. The click then only shows it.
+     Without widget.js (privacy, terms, /booked, a blocker) links navigate.
      The visit's ad UTM tags (kept by tracking.js) ride along in Calendly's
-     `utm` option; with none, Calendly opens exactly as before. */
+     `utm` option.
+     A hidden frame still reports calendly.event_type_viewed; tracking.js
+     asks pkCal.isHiddenFrame() and skips it, and the modal sends
+     calendly_viewed itself when it first shows a frame that already
+     reported. */
+  const CAL_WARM_IDLE_MS = 4000;       // idle warm-up after load; 0 = intent only
+  const CAL_STALE_MS = 15 * 60 * 1000; // rebuild a never-shown frame older than this
+
   const calendlyOptions = (url) => {
     const opts = { url };
     try {
@@ -28,12 +39,177 @@
     } catch (_) { /* open without tags */ }
     return opts;
   };
+  // widget.js marks the pages that book in a modal; without it links navigate.
+  const calReady = () => typeof Calendly !== 'undefined';
+
+  let calModal = null; // { root, frameHost, closeBtn }
+  let calFrame = null; // { key, at, shown, viewed, viewedSent }
+  let calReturnFocus = null;
+
+  const buildCalModal = () => {
+    if (calModal) return calModal;
+    const root = document.createElement('div');
+    root.className = 'pk-cal';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', 'Book a demo');
+    root.setAttribute('aria-hidden', 'true');
+    root.inert = true;
+    root.innerHTML =
+      '<div class="pk-cal-backdrop" data-cal-close></div>' +
+      '<div class="pk-cal-panel">' +
+        '<button type="button" class="pk-cal-close" data-cal-close aria-label="Close">' +
+          '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">' +
+            '<path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+          '</svg>' +
+        '</button>' +
+        '<div class="pk-cal-frame calendly-inline-widget"></div>' +
+      '</div>';
+    document.body.appendChild(root);
+    root.addEventListener('click', (e) => {
+      if (e.target.closest('[data-cal-close]')) closeCal();
+    });
+    calModal = {
+      root,
+      frameHost: root.querySelector('.pk-cal-frame'),
+      closeBtn: root.querySelector('.pk-cal-close'),
+    };
+    return calModal;
+  };
+
+  const calKey = (opts) => opts.url + '|' + JSON.stringify(opts.utm || null);
+
+  /* The frame URL exactly as Calendly's own popup builds it (widget.js
+     getQuery): embed params, then utm_* from this page's URL, then the
+     link's own params, then the `utm` option. initPopupWidget sends
+     embed_type=PopupText: Calendly then draws its page transparent around
+     the card, which floats over the backdrop as it always has. */
+  const CAL_HOST_PARAMS = ['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'salesforce_uuid'];
+  const calFrameUrl = (opts) => {
+    const link = new URL(opts.url, window.location.href);
+    const params = { embed_domain: window.location.host, embed_type: 'PopupText' };
+    const here = new URLSearchParams(window.location.search);
+    CAL_HOST_PARAMS.forEach((k) => { if (here.get(k)) params[k] = here.get(k); });
+    link.searchParams.forEach((v, k) => { params[k] = v; });
+    Object.entries(opts.utm || {}).forEach(([k, v]) => {
+      params[k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase())] = v;
+    });
+    link.search = new URLSearchParams(params).toString();
+    return link.toString();
+  };
+
+  // Build (or keep) the hidden frame for this link. Returns false without widget.js.
+  const warmCal = (url) => {
+    if (!calReady()) return false;
+    const opts = calendlyOptions(url);
+    const key = calKey(opts);
+    const fresh = calFrame && calFrame.key === key &&
+      (calFrame.shown || Date.now() - calFrame.at < CAL_STALE_MS);
+    if (fresh) return true;
+    const { frameHost } = buildCalModal();
+    frameHost.innerHTML =
+      '<div class="calendly-spinner"><div class="calendly-bounce1"></div>' +
+      '<div class="calendly-bounce2"></div><div class="calendly-bounce3"></div></div>';
+    calFrame = { key, at: Date.now(), shown: false, viewed: false, viewedSent: false };
+    const iframe = document.createElement('iframe');
+    iframe.src = calFrameUrl(opts);
+    iframe.title = 'Book a demo — Calendly';
+    iframe.addEventListener('load', () => {
+      const spinner = frameHost.querySelector('.calendly-spinner');
+      if (spinner) spinner.remove();
+    });
+    frameHost.appendChild(iframe);
+    return true;
+  };
+
+  const calIframe = () => calModal && calModal.frameHost.querySelector('iframe');
+  const calIsOpen = () => !!calModal && calModal.root.classList.contains('is-open');
+
+  const sendCalViewed = () => {
+    if (!calFrame || calFrame.viewedSent) return;
+    calFrame.viewedSent = true;
+    try { window.pkTrack && window.pkTrack.calendlyViewed && window.pkTrack.calendlyViewed(); }
+    catch (_) { /* never break the modal */ }
+  };
+
+  const openCal = (link) => {
+    if (!warmCal(link.href)) return false;
+    const { root, closeBtn } = calModal;
+    calReturnFocus = link;
+    calFrame.shown = true;
+    root.inert = false;
+    root.setAttribute('aria-hidden', 'false');
+    root.classList.add('is-open');
+    doc.classList.add('pk-cal-lock');
+    closeBtn.focus({ preventScroll: true });
+    if (calFrame.viewed) sendCalViewed();
+    return true;
+  };
+
+  function closeCal() {
+    if (!calIsOpen()) return;
+    const { root } = calModal;
+    root.classList.remove('is-open');
+    root.setAttribute('aria-hidden', 'true');
+    root.inert = true;
+    doc.classList.remove('pk-cal-lock');
+    if (calReturnFocus) calReturnFocus.focus({ preventScroll: true });
+    calReturnFocus = null;
+  }
+
+  window.pkCal = {
+    // true for a message from the frame while it waits hidden
+    isHiddenFrame: (source) => {
+      const frame = calIframe();
+      return !!frame && frame.contentWindow === source && !calIsOpen();
+    },
+  };
+
+  window.addEventListener('message', (e) => {
+    const frame = calIframe();
+    if (!frame || e.source !== frame.contentWindow || !calFrame) return;
+    if (!e.data || e.data.event !== 'calendly.event_type_viewed') return;
+    calFrame.viewed = true;
+    // Shown already: tracking.js counted this message itself.
+    if (calIsOpen()) calFrame.viewedSent = true;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && calIsOpen()) closeCal();
+  });
+
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href*="calendly.com"]');
-    if (!link || typeof Calendly === 'undefined') return;
-    e.preventDefault();
-    Calendly.initPopupWidget(calendlyOptions(link.href));
+    if (!link) return;
+    if (openCal(link)) e.preventDefault();
   });
+
+  // Intent: warm the frame for the link the visitor is about to click.
+  const warmFromEvent = (e) => {
+    const link = e.target.closest && e.target.closest('a[href*="calendly.com"]');
+    if (link) warmCal(link.href);
+  };
+  document.addEventListener('pointerover', warmFromEvent, { passive: true });
+  document.addEventListener('focusin', warmFromEvent);
+  document.addEventListener('touchstart', warmFromEvent, { passive: true });
+
+  // Idle: warm the page's first Calendly link a few seconds after load,
+  // unless the visitor asked to save data.
+  const conn = navigator.connection;
+  const saveData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
+  if (CAL_WARM_IDLE_MS > 0 && !saveData) {
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const go = () => {
+          if (document.visibilityState !== 'visible' || calFrame) return;
+          const link = document.querySelector('a[href*="calendly.com"]');
+          if (link) warmCal(link.href);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
+        else go();
+      }, CAL_WARM_IDLE_MS);
+    });
+  }
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
