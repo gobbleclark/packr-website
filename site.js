@@ -21,7 +21,12 @@
      built ahead of the click, hidden: when the visitor points at, focuses
      or touches a Calendly link, or once the page has sat idle a few
      seconds. The click then only shows it.
-     Without widget.js (privacy, terms, /booked, a blocker) links navigate.
+     The frame is ours (no Calendly widget.js), so a tap never waits on a
+     third-party script and never falls through to a new window.
+     Phones and in-app browsers (Facebook, Instagram, LinkedIn, TikTok…)
+     skip the modal and the warm-up: the tap goes, in the same tab, to
+     /schedule-demo, which shows Calendly inline on a light page. A modal
+     iframe over the full site is what those webviews handle worst.
      The visit's ad UTM tags (kept by tracking.js) ride along in Calendly's
      `utm` option.
      A hidden frame still reports calendly.event_type_viewed; tracking.js
@@ -39,8 +44,24 @@
     } catch (_) { /* open without tags */ }
     return opts;
   };
-  // widget.js marks the pages that book in a modal; without it links navigate.
-  const calReady = () => typeof Calendly !== 'undefined';
+  const IN_APP_UA = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|LinkedInApp|Twitter|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|Line\//i;
+  const inAppBrowser = IN_APP_UA.test(navigator.userAgent || '');
+  const phoneQuery = window.matchMedia('(max-width: 767px)');
+  // true when Book a Demo should open the /schedule-demo page, not the modal
+  const calPageMode = () => inAppBrowser || phoneQuery.matches;
+  const onSchedulePage = /^\/schedule-demo(\.html)?$/.test(window.location.pathname);
+
+  // /schedule-demo with the link's own params (the /lp pages put utm_* there)
+  // and, from a landing page, which one: its bookings still end on /lp/thanks.
+  const schedulePageUrl = (link) => {
+    const to = new URL('/schedule-demo', window.location.href);
+    try {
+      new URL(link.href).searchParams.forEach((v, k) => to.searchParams.set(k, v));
+    } catch (_) { /* no link params */ }
+    const lp = document.body.getAttribute('data-lp');
+    if (lp) to.searchParams.set('lp', lp);
+    return to.pathname + to.search;
+  };
 
   let calModal = null; // { root, frameHost, closeBtn }
   let calFrame = null; // { key, at, shown, viewed, viewedSent }
@@ -63,7 +84,7 @@
             '<path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
           '</svg>' +
         '</button>' +
-        '<div class="pk-cal-frame calendly-inline-widget"></div>' +
+        '<div class="pk-cal-frame"></div>' +
       '</div>';
     document.body.appendChild(root);
     root.addEventListener('click', (e) => {
@@ -87,7 +108,7 @@
   const CAL_HOST_PARAMS = ['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'salesforce_uuid'];
   const calFrameUrl = (opts) => {
     const link = new URL(opts.url, window.location.href);
-    const params = { embed_domain: window.location.host, embed_type: 'PopupText' };
+    const params = { embed_domain: window.location.host, embed_type: 'PopupText', hide_gdpr_banner: '1' };
     const here = new URLSearchParams(window.location.search);
     CAL_HOST_PARAMS.forEach((k) => { if (here.get(k)) params[k] = here.get(k); });
     link.searchParams.forEach((v, k) => { params[k] = v; });
@@ -98,9 +119,8 @@
     return link.toString();
   };
 
-  // Build (or keep) the hidden frame for this link. Returns false without widget.js.
+  // Build (or keep) the hidden frame for this link.
   const warmCal = (url) => {
-    if (!calReady()) return false;
     const opts = calendlyOptions(url);
     const key = calKey(opts);
     const fresh = calFrame && calFrame.key === key &&
@@ -108,14 +128,13 @@
     if (fresh) return true;
     const { frameHost } = buildCalModal();
     frameHost.innerHTML =
-      '<div class="calendly-spinner"><div class="calendly-bounce1"></div>' +
-      '<div class="calendly-bounce2"></div><div class="calendly-bounce3"></div></div>';
+      '<div class="pk-cal-spinner" aria-hidden="true"><span></span><span></span><span></span></div>';
     calFrame = { key, at: Date.now(), shown: false, viewed: false, viewedSent: false };
     const iframe = document.createElement('iframe');
     iframe.src = calFrameUrl(opts);
     iframe.title = 'Book a demo — Calendly';
     iframe.addEventListener('load', () => {
-      const spinner = frameHost.querySelector('.calendly-spinner');
+      const spinner = frameHost.querySelector('.pk-cal-spinner');
       if (spinner) spinner.remove();
     });
     frameHost.appendChild(iframe);
@@ -133,7 +152,7 @@
   };
 
   const openCal = (link) => {
-    if (!warmCal(link.href)) return false;
+    warmCal(link.href);
     const { root, closeBtn } = calModal;
     calReturnFocus = link;
     calFrame.shown = true;
@@ -180,12 +199,16 @@
 
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href*="calendly.com"]');
-    if (!link) return;
-    if (openCal(link)) e.preventDefault();
+    if (!link || link.hasAttribute('data-cal-direct')) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab on purpose
+    e.preventDefault();
+    if (calPageMode() && !onSchedulePage) window.location.assign(schedulePageUrl(link));
+    else openCal(link);
   });
 
   // Intent: warm the frame for the link the visitor is about to click.
   const warmFromEvent = (e) => {
+    if (calPageMode()) return;
     const link = e.target.closest && e.target.closest('a[href*="calendly.com"]');
     if (link) warmCal(link.href);
   };
@@ -201,7 +224,7 @@
     window.addEventListener('load', () => {
       setTimeout(() => {
         const go = () => {
-          if (document.visibilityState !== 'visible' || calFrame) return;
+          if (document.visibilityState !== 'visible' || calFrame || calPageMode()) return;
           const link = document.querySelector('a[href*="calendly.com"]');
           if (link) warmCal(link.href);
         };

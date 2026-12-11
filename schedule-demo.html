@@ -20,25 +20,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=6">
 
-<!-- Calendly popup widget -->
-<link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
-<script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
+
+<link rel="preconnect" href="https://calendly.com">
 
 <style>
-  .pk-sd-wrap {
+  /* The booking page: Calendly inline, no popup and no widget.js. Phones and
+     in-app browsers (Facebook, Instagram…) land here from every Book a Demo. */
+  .pk-sd {
     min-height: 100vh;
     background: var(--surface-dark);
     color: var(--on-dark);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    padding: 28px 16px 40px;
     text-align: center;
-    padding: 40px 24px;
   }
-  .pk-sd-inner { max-width: 560px; }
-  .pk-sd-inner .pk-wordmark { justify-content: center; color: var(--on-dark); margin-bottom: 32px; }
+  .pk-sd-head { max-width: 620px; margin: 0 auto 20px; }
+  .pk-sd-head .pk-wordmark { justify-content: center; color: var(--on-dark); margin-bottom: 20px; }
   .pk-sd-eyebrow {
     display: block;
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -47,25 +45,39 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--gold);
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
-  .pk-sd-inner h1 {
+  .pk-sd-head h1 {
     font-family: "Fraunces", Georgia, serif;
     font-optical-sizing: auto;
     font-weight: 640;
     color: var(--on-dark);
-    font-size: clamp(32px, 6vw, 52px);
-    line-height: 1.06;
+    font-size: clamp(28px, 5vw, 44px);
+    line-height: 1.08;
     letter-spacing: -0.02em;
-    margin: 0 0 16px;
+    margin: 0 0 10px;
   }
-  .pk-sd-inner p {
-    color: var(--on-dark-muted);
-    font-size: 17px;
-    line-height: 1.55;
-    margin: 0 0 30px;
+  .pk-sd-head p { color: var(--on-dark-muted); font-size: 16px; line-height: 1.5; margin: 0; }
+  .pk-sd-cal {
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+    min-height: 700px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
   }
-  .pk-sd-inner .pk-btn-onmoss { font-size: 16px; padding: 14px 24px; }
+  .pk-sd-cal iframe { display: block; width: 100%; height: 700px; border: 0; }
+  .pk-sd-cal .pk-cal-spinner span { background: var(--surface-dark); }
+  .pk-sd-fallback { margin: 16px 0 0; font-size: 14px; color: var(--on-dark-muted); }
+  .pk-sd-fallback a { color: var(--on-dark); text-decoration: underline; }
+  @media (max-width: 640px) {
+    .pk-sd { padding: 20px 0 32px; }
+    .pk-sd-head { padding: 0 16px; }
+    .pk-sd-head p { font-size: 15px; }
+    .pk-sd-cal { border-radius: 0; min-height: 1000px; }
+    .pk-sd-cal iframe { height: 1000px; }
+  }
 </style>
 <script src="https://d2mvefebd70kbz.cloudfront.net/scripts/01a20a96-398c-7bc1-8d61-1cf244f1e3a0.js" async></script>
 </head>
@@ -77,58 +89,21 @@
   </defs>
 </svg>
 
-<main class="pk-sd-wrap">
-  <div class="pk-sd-inner">
+<main class="pk-sd">
+  <header class="pk-sd-head">
     <a href="/" class="pk-wordmark lg" aria-label="Packr — home">
       <img src="/assets/icon-cream.png" alt="" class="pk-wordmark-icon">
       <span class="pk-wordmark-text">Packr</span>
     </a>
     <span class="pk-sd-eyebrow">Book a Demo</span>
     <h1>See it on your data</h1>
-    <p>30 minutes. We'll plug into your WMS sandbox and walk your real numbers — no slides, just your warehouse.</p>
-    <a href="https://calendly.com/packr-demo/30min" target="_blank" rel="noopener" class="pk-btn pk-btn-onmoss" id="sd-book">
-      Book a Demo <svg class="ic" width="14" height="14"><use href="#i-chev-r"/></svg>
-    </a>
+    <p>Pick a time below. We'll plug into your WMS sandbox and walk your real numbers.</p>
+  </header>
+  <div class="pk-sd-cal" id="sd-cal">
+    <div class="pk-cal-spinner" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
+  <p class="pk-sd-fallback">Calendar not loading? <a href="https://calendly.com/packr-demo/30min" id="sd-direct" data-cal-direct>Open it on Calendly</a></p>
 </main>
-
-<script>
-(() => {
-  const CAL_URL = 'https://calendly.com/packr-demo/30min';
-  // The visit's ad UTM tags (kept by tracking.js), or none.
-  const calOptions = () => {
-    const opts = { url: CAL_URL };
-    try {
-      const utm = window.pkUtm && window.pkUtm.calendly(CAL_URL);
-      if (utm) opts.utm = utm;
-    } catch (_) { /* open without tags */ }
-    return opts;
-  };
-
-  // Open the Calendly popup as soon as the widget script is ready.
-  let opened = false;
-  const open = () => {
-    if (opened || typeof Calendly === 'undefined') return;
-    opened = true;
-    Calendly.initPopupWidget(calOptions());
-  };
-
-  // widget.js loads async, so poll briefly until Calendly is defined.
-  const started = performance.now();
-  const timer = setInterval(() => {
-    // Also wait for the page to finish parsing so tracking.js has read the UTM tags.
-    if (typeof Calendly !== 'undefined' && window.pkUtm) { clearInterval(timer); open(); }
-    else if (performance.now() - started > 8000) { clearInterval(timer); } // give up quietly; button still works
-  }, 100);
-
-  // If the visitor closes the modal, the button below re-opens it.
-  document.getElementById('sd-book').addEventListener('click', (e) => {
-    if (typeof Calendly === 'undefined') return; // fall back to the normal link
-    e.preventDefault();
-    Calendly.initPopupWidget(calOptions());
-  });
-})();
-</script>
 
 <!-- LinkedIn Insight Tag -->
 <script type="text/javascript">
@@ -169,6 +144,71 @@ src="https://www.facebook.com/tr?id=1798575798074570&ev=PageView&noscript=1"
 
 <!-- Demo-booked conversions (LinkedIn + Meta) when Calendly reports a booking -->
 <script src="/tracking.js?v=6"></script>
+
+<script>
+/* Calendly inline, built here (no widget.js), after tracking.js so the
+   visit's UTM tags are known. ?lp=<theme> means the visitor came from an ad
+   landing page: lp.js then sends the booking to /lp/thanks as it does there,
+   and tracking.js leaves the redirect to it. */
+(() => {
+  'use strict';
+  const CAL_URL = 'https://calendly.com/packr-demo/30min';
+  const here = new URLSearchParams(window.location.search);
+
+  const lp = (here.get('lp') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40);
+  if (lp) {
+    document.body.setAttribute('data-lp', lp);
+    const s = document.createElement('script');
+    s.src = '/lp/lp.js?v=3';
+    document.body.appendChild(s);
+  }
+
+  // Calendly's own embed params, then this page's params (utm_* from the ad or
+  // the link that sent the visitor), then the visit's stored tags.
+  const params = new URLSearchParams({
+    embed_domain: window.location.host,
+    embed_type: 'Inline',
+    hide_gdpr_banner: '1',
+  });
+  here.forEach((v, k) => { if (k !== 'lp') params.set(k, v.slice(0, 200)); });
+  try {
+    const utm = window.pkUtm && window.pkUtm.calendly(CAL_URL + '?' + here.toString());
+    Object.entries(utm || {}).forEach(([k, v]) => {
+      params.set(k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()), v);
+    });
+  } catch (_) { /* book without tags */ }
+
+  const host = document.getElementById('sd-cal');
+  const frame = document.createElement('iframe');
+  frame.src = CAL_URL + '?' + params.toString();
+  frame.title = 'Book a demo — Calendly';
+  frame.addEventListener('load', () => {
+    const spinner = host.querySelector('.pk-cal-spinner');
+    if (spinner) spinner.remove();
+  });
+  host.appendChild(frame);
+
+  // Calendly reports its content height: size the frame to it so the page,
+  // not a frame inside it, scrolls (the smoothest on phones).
+  window.addEventListener('message', (e) => {
+    if (e.source !== frame.contentWindow || !e.data) return;
+    if (e.data.event !== 'calendly.page_height') return;
+    const h = parseInt(e.data.payload && e.data.payload.height, 10);
+    if (h > 300 && h < 4000) {
+      frame.style.height = h + 'px';
+      host.style.minHeight = h + 'px';
+    }
+  });
+
+  // Same-tab fallback keeps the visit's tags.
+  const direct = document.getElementById('sd-direct');
+  if (direct) {
+    const u = new URL(CAL_URL);
+    params.forEach((v, k) => { if (!k.startsWith('embed_') && k !== 'hide_gdpr_banner') u.searchParams.set(k, v); });
+    direct.href = u.toString();
+  }
+})();
+</script>
 
 </body>
 </html>
