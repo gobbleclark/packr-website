@@ -3,7 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Hero headline matched to the Meta ad. utm_content starts "V1 - …" to
+     "V5 - …" (any case); anything else keeps the default headline, which is
+     also what search engines see (they never carry utm_content). Without
+     utm_* on the URL, the visit's stored tags (tracking.js, pk_utm) decide, so
+     an ad visitor coming back to Home sees the same headline. Runs here, before
+     the body paints: on a match it marks <html> and the hero copy stays hidden
+     until the swap right after it (no flash of the default headline). Never
+     writes the parameter itself to the page. hero_variant (v1–v5 | default)
+     goes to sessionStorage for PostHog (see the hero and tracking.js). -->
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(window.location.search), c = q.get('utm_content'), tagged = false;
+    q.forEach(function (v, k) { if (k.indexOf('utm_') === 0) tagged = true; });
+    if (!tagged) {
+      try { c = (JSON.parse(sessionStorage.getItem('pk_utm') || '{}') || {}).utm_content || null; } catch (_) { c = null; }
+    }
+    var m = /^\s*v([1-5])(?![0-9])/i.exec(c || '');
+    var v = m ? 'v' + m[1] : 'default';
+    window.pkHeroVariant = v;
+    try { sessionStorage.setItem('pk_hero_variant', v); } catch (_) { /* storage blocked */ }
+    if (v !== 'default') document.documentElement.setAttribute('data-hero', v);
+  } catch (_) { /* default headline */ }
+})();
+</script>
+<style>html[data-hero]:not([data-hero-ready]) .pk-hero-copy h1,html[data-hero]:not([data-hero-ready]) .pk-hero-sub{visibility:hidden}</style>
+<!-- Phone mockup for the mobile hero: preloaded on phones only (never fetched on desktop) -->
+<link rel="preload" as="image" media="(max-width: 640px)" imagesrcset="/assets/packr-phone-640.webp 640w, /assets/packr-phone.webp 960w" imagesizes="320px" fetchpriority="high">
 <script src="/analytics.js?v=3"></script>
+<script>
+/* Every PostHog event this session (the homepage $pageview included) carries
+   the headline this visitor saw. */
+try { if (window.posthog && window.pkHeroVariant) window.posthog.register_for_session({ hero_variant: window.pkHeroVariant }); } catch (_) { /* ignore */ }
+</script>
 <meta name="theme-color" content="#F0EEE2">
 
 <title>Packr — Make customer support your competitive advantage</title>
@@ -32,7 +65,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <script src="site.js?v=5" defer></script>
 
 <link rel="preconnect" href="https://calendly.com">
@@ -98,18 +131,51 @@
       <a href="https://calendly.com/packr-demo/30min" class="pk-btn pk-btn-ink">Book a Demo <svg class="ic" width="14" height="14"><use href="#i-chev-r"/></svg></a>
       <a href="https://app.packr.io/start" target="_blank" rel="noopener" class="pk-btn pk-btn-outline">Try free for 30 days</a>
     </div>
+    <script>
+    /* Ad-matched headline (variant picked in <head>). Runs as soon as the
+       parser reaches it, before the hero first paints. */
+    (function () {
+      var root = document.documentElement;
+      try {
+        var COPY = {
+          v1: 'Peak exposed your support gaps. Fix them before the next one.',
+          v2: 'Don’t lose brands over how you handle support',
+          v3: 'Running 10+ brands? Support them all from one place.',
+          v4: 'Your brands don’t need another Slack channel',
+          v5: 'Still supporting 30 brands over Slack and email?'
+        };
+        var SUB = 'Give every brand one place to track, change and fix orders, connected to your WMS.';
+        var v = root.getAttribute('data-hero');
+        if (v && COPY[v]) {
+          document.querySelector('.pk-hero-copy h1').textContent = COPY[v];
+          document.querySelector('.pk-hero-sub').textContent = SUB;
+        }
+      } catch (_) { /* keep the default copy */ }
+      root.setAttribute('data-hero-ready', '');
+    })();
+    </script>
     <div class="pk-hero-trust">
       <span class="pk-micro pk-muted">30-day free trial · No contracts · No setup fees</span>
+      <span class="pk-micro pk-muted pk-hero-facts">Integrates with ShipHero · From $150/month</span>
     </div>
   </div>
 
-  <!-- Desktop workspace + phone mockup, drifting at different speeds -->
+  <!-- Mobile only: the app on a phone, cropped by the bottom of the hero.
+       Desktop gets a 1×1 placeholder from the <img> and never downloads it. -->
+  <picture class="pk-hero-phone">
+    <source media="(max-width: 640px)" srcset="/assets/packr-phone-640.webp 640w, /assets/packr-phone.webp 960w" sizes="320px">
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Packr on a phone, showing a brand's dashboard with options to track, change or rush an order" width="960" height="1960" fetchpriority="high" decoding="async">
+  </picture>
+
+  <!-- Desktop workspace + phone mockup, drifting at different speeds.
+       Hidden on phones (≤640px), where the <picture> swaps in a 1×1 GIF so
+       the 2.3 MB screenshot is never downloaded. -->
   <div class="pk-shot-fan" aria-label="Screenshots of the Packr app">
     <figure class="pk-shot" style="left:0;top:20px;width:88%;--shot-ratio:1723/957;--shot-tilt:-2deg" data-label="Screen · Chat workspace" data-parallax="0.07" data-parallax-max="32">
-      <img src="/assets/hero2.png" alt="Packr chat workspace with a brand channel next to live order data" width="3446" height="1914" loading="eager" fetchpriority="high" onerror="this.parentElement.classList.add('is-pending');this.remove()">
+      <picture><source media="(max-width: 640px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="/assets/hero2.png" alt="Packr chat workspace with a brand channel next to live order data" width="3446" height="1914" loading="eager" fetchpriority="high" onerror="this.closest('.pk-shot').classList.add('is-pending');this.remove()"></picture>
     </figure>
     <figure class="pk-shot pk-shot-phone" style="right:0;bottom:10px;width:24%;--shot-tilt:3deg" data-label="Phone · Chat" data-parallax="-0.06" data-parallax-max="26">
-      <img src="/assets/herophone1.png" alt="The same brand channel in Packr on a phone" width="1170" height="2535" loading="eager" onerror="this.parentElement.classList.add('is-pending');this.remove()">
+      <picture><source media="(max-width: 640px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="/assets/herophone1.png" alt="The same brand channel in Packr on a phone" width="1170" height="2535" loading="eager" onerror="this.closest('.pk-shot').classList.add('is-pending');this.remove()"></picture>
     </figure>
   </div>
 </header>
@@ -700,7 +766,7 @@ src="https://www.facebook.com/tr?id=1798575798074570&ev=PageView&noscript=1"
 <!-- End Meta Pixel Code -->
 
 <!-- Demo-booked conversions (LinkedIn + Meta) when Calendly reports a booking -->
-<script src="/tracking.js?v=6"></script>
+<script src="/tracking.js?v=7"></script>
 
 </body>
 </html>

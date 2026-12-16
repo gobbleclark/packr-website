@@ -14,8 +14,9 @@
      calendly_viewed     the Calendly scheduler showed its calendar
      calendly_time_picked  a date and time chosen
      demo_booked         the booking went through
-   Every PostHog event carries the visit's utm_* tags; Clarity sessions are
-   tagged with them.
+   Every PostHog event carries the visit's utm_* tags, and hero_variant
+   (the homepage headline seen this session); Clarity sessions are tagged
+   with them.
 
    Each track call returns the Meta eventID (or null), for the Conversions API later. */
 (function () {
@@ -54,10 +55,20 @@
 
   /* Funnel event to PostHog (send_instantly so it leaves before a redirect)
      and to Clarity, where it marks the session for filtering recordings. */
+  /* The homepage headline this visitor saw (v1–v5 | default), set by
+     index.html's <head> script; absent when the session never saw Home. */
+  function heroVariant() {
+    var v = load('pk_hero_variant');
+    return /^(v[1-5]|default)$/.test(v || '') ? v : null;
+  }
+
   function ph(event, props, now) {
     try {
       if (window.posthog && typeof window.posthog.capture === 'function') {
-        window.posthog.capture(event, props || {}, now ? { send_instantly: true } : undefined);
+        props = props || {};
+        var hv = heroVariant();
+        if (hv && !props.hero_variant) props.hero_variant = hv;
+        window.posthog.capture(event, props, now ? { send_instantly: true } : undefined);
       }
     } catch (_) { /* blocked or broken — ignore */ }
     try {
