@@ -2489,19 +2489,52 @@ html.pk-cal-lock { overflow: hidden; }
    =========================================================== */
 .pk-hero-phone, .pk-hero-facts { display: none; }
 
+/* Homepage trust points: one muted mono line with dot separators on
+   desktop; a two-column checklist on phones (below). */
+.pk-hero-points { list-style: none; padding: 0; gap: 0; }
+.pk-hero-points li {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ash);
+}
+.pk-hero-points li + li::before { content: '·'; margin: 0 8px; }
+
 @media (max-width: 640px) {
   .pk-hero { padding: 14px 20px 0; gap: 18px; overflow: hidden; }
   .pk-hero .pk-chip-deck { display: none; }
   .pk-hero-copy { padding-top: 0; }
   .pk-hero h1 { font-size: 38px; line-height: 1.04; margin: 0 0 12px; }
   .pk-hero-sub { font-size: 16.5px; line-height: 1.45; margin-bottom: 18px; }
-  .pk-hero-trust {
-    margin-top: 12px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+  /* Both buttons share one full-width row. */
+  .pk-hero-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pk-hero-cta .pk-btn {
+    justify-content: center; padding: 15px 10px; font-size: 15px;
+    white-space: nowrap;
   }
-  .pk-hero-facts { display: block; }
+
+  /* Trust points as a 2×2 checklist. The trial point is dropped: the
+     "Try free for 30 days" button right above already says it. */
+  .pk-hero-points {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 8px 22px;
+  }
+  .pk-hero-points .pk-hero-point-trial { display: none; }
+  .pk-hero-points .pk-hero-facts { display: flex; }
+  .pk-hero-points li {
+    display: flex; align-items: center; gap: 7px;
+    font-family: inherit; font-size: 13.5px; font-weight: 500;
+    letter-spacing: 0; text-transform: none; color: var(--muted);
+    white-space: nowrap;
+  }
+  .pk-hero-points li + li::before { content: none; }
+  .pk-hero-points li::after {
+    content: ''; order: -1; flex: none;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: var(--moss) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.3l2.3 2.2 4.7-5'/%3E%3C/svg%3E") center / 11px no-repeat;
+  }
 
   .pk-hero-phone {
     display: block;
@@ -2518,4 +2551,13 @@ html.pk-cal-lock { overflow: hidden; }
   .pk-hero { padding: 12px 18px 0; }
   .pk-hero h1 { font-size: 33px; }
   .pk-hero-sub { font-size: 16px; }
+  .pk-hero-cta .pk-btn { font-size: 14px; padding: 14px 6px; }
+  .pk-hero-points { gap: 8px 14px; }
+  .pk-hero-points li { font-size: 12.5px; gap: 6px; }
+}
+
+/* iPhone SE 1st-gen width: one column so nothing clips. */
+@media (max-width: 340px) {
+  .pk-hero-cta { grid-template-columns: 1fr; }
+  .pk-hero-points { grid-template-columns: 1fr; gap: 6px; }
 }

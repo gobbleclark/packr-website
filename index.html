@@ -65,7 +65,7 @@ try { if (window.posthog && window.pkHeroVariant) window.posthog.register_for_se
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <script src="site.js?v=5" defer></script>
 
 <link rel="preconnect" href="https://calendly.com">
@@ -154,10 +154,13 @@ try { if (window.posthog && window.pkHeroVariant) window.posthog.register_for_se
       root.setAttribute('data-hero-ready', '');
     })();
     </script>
-    <div class="pk-hero-trust">
-      <span class="pk-micro pk-muted">30-day free trial · No contracts · No setup fees</span>
-      <span class="pk-micro pk-muted pk-hero-facts">Integrates with ShipHero · From $150/month</span>
-    </div>
+    <ul class="pk-hero-trust pk-hero-points">
+      <li class="pk-hero-point-trial">30-day free trial</li>
+      <li>No contracts</li>
+      <li>No setup fees</li>
+      <li class="pk-hero-facts">Integrates with your WMS</li>
+      <li class="pk-hero-facts">From $150/month</li>
+    </ul>
   </div>
 
   <!-- Mobile only: the app on a phone, cropped by the bottom of the hero.
