@@ -2026,6 +2026,12 @@ html.pk-parallax-on [data-parallax] { will-change: transform; }
   .pk-module-card .pk-bigstat-num { font-size: 38px; }
   /* Mobile cards drop the black CTA button */
   .pk-module-cta { display: none; }
+  /* Phone mockups beside the desktop panel are ~70px wide here: their text
+     wraps a word per line and clips. Drop them; the panel takes the full width. */
+  .pk-fx { aspect-ratio: auto; }
+  .pk-fx-phone { display: none; }
+  .pk-fx-desk,
+  .pk-fx--chat .pk-fx-desk { width: 100%; }
 
   .pk-untangle-head h2 { font-size: 32px; }
   .pk-untangle-viz {
