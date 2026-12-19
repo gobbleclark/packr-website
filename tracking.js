@@ -259,8 +259,7 @@
         calendly_event_uri: pick(p, 'event.uri'),
         calendly_invitee_uri: pick(p, 'invitee.uri')
       }, true);
-      // /demo fires Lead when its form is sent; don't count that visitor twice.
-      if (!load('pk_lead_fired')) trackLead();
+      trackLead();
       var eventID = trackSchedule();
       store(POPUP_FIRED, JSON.stringify({ at: Date.now(), eventID: eventID }));
 

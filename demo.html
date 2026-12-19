@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#F0EEE2">
 
 <title>Book a Demo — Packr</title>
-<meta name="description" content="Tell us about your 3PL, then pick a time. We'll plug into your WMS and walk your real numbers — no slides, just your warehouse.">
+<meta name="description" content="Pick a time for a 45-minute demo. We'll plug into your WMS and walk your real numbers — no slides, just your warehouse.">
 
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-ink.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-shadow-ink.png">
@@ -20,9 +20,11 @@
 <link rel="stylesheet" href="styles.css?v=9">
 <link rel="preconnect" href="https://calendly.com">
 <link rel="preconnect" href="https://assets.calendly.com">
+<link rel="preconnect" href="https://api.calendly.com">
 
 <style>
-  /* Two-step demo booking: 01 details (ours) → 02 time (Calendly, prefilled). */
+  /* Book a demo: Calendly inline from the first paint, in Packr's own frame.
+     No form in front of it: Calendly asks for name and email itself. */
   body { background: var(--page-bg); }
   .pk-dm {
     max-width: 1280px;
@@ -31,7 +33,7 @@
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 24px;
-    align-items: stretch;
+    align-items: start;
   }
   .mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -41,177 +43,56 @@
     text-transform: uppercase;
   }
 
-  /* ---- left: the form card ---- */
+  /* ---- left: why book ---- */
   .dm-card {
+    position: sticky;
+    top: 96px;
     background: var(--bone);
     border: 1px solid var(--hair-strong);
     border-radius: 18px;
     padding: 36px 40px 32px;
   }
-  .dm-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 32px; }
-  .dm-step { border-top: 2px solid var(--hair-strong); padding-top: 12px; color: var(--ash); transition: border-color .3s, color .3s; }
-  .dm-step b { font-weight: 600; margin-right: 8px; color: var(--moss-soft); transition: color .3s; }
-  .dm-step.is-on { border-color: var(--ink); color: var(--ink); }
-  .dm-step.is-on b { color: var(--warning); }
-  .dm-step.is-done { border-color: var(--moss); color: var(--moss-deep); }
-  .dm-step.is-done b { color: var(--moss); }
-
+  .dm-eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--moss-deep); margin-bottom: 18px; }
+  .dm-eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--gold); }
   .dm-card h1 {
     font-family: var(--font-headline);
     font-optical-sizing: auto;
     font-weight: 600;
-    font-size: clamp(28px, 3vw, 38px);
+    font-size: clamp(28px, 3vw, 40px);
     line-height: 1.08;
     letter-spacing: -0.02em;
-    margin: 0 0 10px;
+    margin: 0 0 12px;
     color: var(--ink);
   }
   .dm-card h1 em { font-style: italic; font-weight: 500; color: var(--moss-deep); }
-  .dm-lede { color: var(--ash); font-size: 16px; line-height: 1.5; margin: 0 0 28px; }
-
-  .dm-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .dm-field { display: flex; flex-direction: column; gap: 6px; }
-  .dm-field.full { grid-column: 1 / -1; }
-  .dm-field label { font-size: 13px; font-weight: 600; color: var(--ink); }
-  .dm-field label span { font-weight: 400; color: var(--ash); }
-  .dm-field input, .dm-field select {
-    font: 500 16px/1.2 var(--font-display);
-    color: var(--ink);
-    background: #FFFDF6;
-    border: 1px solid var(--hair-strong);
-    border-radius: 10px;
-    padding: 14px 14px;
-    width: 100%;
-    transition: border-color .15s, box-shadow .15s;
-    appearance: none;
-    -webkit-appearance: none;
-  }
-  .dm-field select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6A5C' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    padding-right: 36px;
-  }
-  .dm-field select:invalid { color: var(--ash); }
-  .dm-field input::placeholder { color: #A3A293; }
-  .dm-field input:focus, .dm-field select:focus {
-    outline: none;
-    border-color: var(--moss);
-    box-shadow: 0 0 0 3px rgba(122, 130, 101, 0.22);
-  }
-  .dm-field.has-error input, .dm-field.has-error select { border-color: var(--danger); }
-  .dm-err { font-size: 12.5px; color: var(--danger); min-height: 0; display: none; }
-  .dm-field.has-error .dm-err { display: block; }
-
-  .dm-submit {
-    grid-column: 1 / -1;
-    margin-top: 10px;
-    justify-content: center;
-    width: 100%;
-    padding: 17px 24px;
-    font-size: 16px;
-    border-radius: 12px;
-  }
-  .dm-submit .ic { transition: transform .2s; }
-  .dm-submit:hover .ic { transform: translateX(3px); }
-  .dm-fine { grid-column: 1 / -1; font-size: 12.5px; color: var(--ash); margin: 4px 0 0; line-height: 1.5; }
-  .dm-fine a { color: var(--ash); }
-
-  /* Step 2 left side: a summary of what was sent */
-  .dm-summary { display: none; }
-  .is-step2 .dm-form, .is-step2 .dm-lede-1 { display: none; }
-  .is-step2 .dm-summary { display: block; }
-  .dm-summary dl { margin: 0 0 20px; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; font-size: 15px; }
-  .dm-summary dt { color: var(--ash); }
-  .dm-summary dd { margin: 0; color: var(--ink); font-weight: 500; word-break: break-word; }
-  .dm-edit {
-    background: none; border: 0; padding: 0; cursor: pointer;
-    font: 600 14px var(--font-display); color: var(--moss-deep); text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .dm-expect { margin: 28px 0 0; padding: 20px 0 0; border-top: 1px solid var(--hair-strong); list-style: none; display: grid; gap: 12px; }
-  .dm-expect li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+  .dm-lede { color: var(--ash); font-size: 16px; line-height: 1.5; margin: 0; }
+  .dm-expect { margin: 26px 0 0; padding: 22px 0 0; border-top: 1px solid var(--hair-strong); list-style: none; display: grid; gap: 14px; }
+  .dm-expect li { display: flex; gap: 12px; font-size: 15px; line-height: 1.45; color: var(--ink); }
   .dm-expect li::before { content: ""; flex: 0 0 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--gold); }
+  .dm-expect b { font-weight: 600; }
 
-  /* ---- right: the dark panel (preview, then Calendly) ---- */
+  /* ---- right: the calendar ---- */
   .dm-panel {
-    position: relative;
-    overflow: hidden;
     border-radius: 18px;
     background:
       radial-gradient(120% 90% at 100% 0%, rgba(232, 168, 61, 0.22) 0%, rgba(232, 168, 61, 0) 55%),
       radial-gradient(90% 80% at 0% 100%, rgba(122, 130, 101, 0.45) 0%, rgba(122, 130, 101, 0) 60%),
       var(--surface-dark);
     color: var(--on-dark);
-    padding: 40px 40px 40px;
-    display: flex;
-    flex-direction: column;
-    min-height: 640px;
-    scroll-margin-top: 80px;
+    padding: 28px 28px 24px;
   }
-  .dm-panel-head { max-width: 560px; margin-bottom: 32px; }
-  .dm-panel-head .mono { color: var(--gold); display: block; margin-bottom: 14px; }
-  .dm-panel-head p {
-    font-family: var(--font-headline);
-    font-weight: 500;
-    font-size: clamp(20px, 2vw, 26px);
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    margin: 0;
-  }
-  .dm-panel-head p em { color: var(--gold-bright); }
-
-  /* Blurred calendar preview: says what step 2 is before it's unlocked */
-  .dm-preview {
-    position: relative;
-    flex: 1;
-    background: var(--bone);
-    border-radius: 14px;
-    padding: 28px;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .dm-preview-inner { position: absolute; inset: 28px; filter: blur(3px); opacity: .55; pointer-events: none; user-select: none; }
-  .dm-preview h3 { font: 600 22px var(--font-display); margin: 0 0 20px; display: flex; justify-content: space-between; align-items: baseline; }
-  .dm-preview h3 .mono { color: var(--ash); font-size: 10px; }
-  .dm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 24px; }
-  .dm-day { border: 1px solid var(--hair-strong); border-radius: 10px; padding: 12px 0; text-align: center; }
-  .dm-day .mono { display: block; font-size: 9px; color: var(--ash); margin-bottom: 6px; }
-  .dm-day b { font: 600 24px var(--font-display); }
-  .dm-day.is-sel { border-color: var(--moss); background: var(--moss-tint); }
-  .dm-preview-date { font-size: 14px; color: var(--ash); margin: 0 0 14px; }
-  .dm-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .dm-times span { border: 1px solid var(--hair-strong); border-radius: 10px; padding: 16px 0; text-align: center; font-weight: 500; }
-  .dm-lock {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--ink);
-    color: var(--linen);
-    border-radius: 999px;
-    padding: 12px 20px;
-    font-size: 11.5px;
-    box-shadow: 0 10px 30px rgba(25, 25, 18, 0.25);
-  }
-  .dm-lock svg { color: var(--gold); flex-shrink: 0; }
-
-  .dm-cal { display: none; position: relative; flex: 1; background: #fff; border-radius: 14px; overflow: hidden; min-height: 700px; }
+  .dm-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0 4px 18px; }
+  .dm-panel-head .mono { color: var(--gold); }
+  .dm-panel-head span:last-child { color: var(--on-dark-muted); font-size: 13px; }
+  .dm-cal { position: relative; background: #fff; border-radius: 14px; overflow: hidden; min-height: 700px; }
   .dm-cal iframe { display: block; width: 100%; height: 700px; border: 0; }
-  .is-step2 .dm-preview { display: none; }
-  .is-step2 .dm-cal { display: block; animation: dm-in .45s ease both; }
-  @keyframes dm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .dm-cal .pk-cal-spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .dm-cal .pk-cal-spinner span { width: 8px; height: 8px; border-radius: 50%; background: var(--moss); animation: dm-dot 1s infinite ease-in-out; }
   .dm-cal .pk-cal-spinner span:nth-child(2) { animation-delay: .15s; }
   .dm-cal .pk-cal-spinner span:nth-child(3) { animation-delay: .3s; }
   @keyframes dm-dot { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: none; } }
-  .dm-fallback { margin: 14px 0 0; font-size: 13.5px; color: var(--on-dark-muted); display: none; }
+  .dm-fallback { margin: 14px 4px 0; font-size: 13.5px; color: var(--on-dark-muted); }
   .dm-fallback a { color: var(--on-dark); }
-  .is-step2 .dm-fallback { display: block; }
 
   /* Proof strip under the fold */
   .dm-proof { max-width: 1280px; margin: 0 auto; padding: 0 56px 96px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
@@ -220,31 +101,24 @@
   .dm-proof p { margin: 0; color: var(--ash); font-size: 14.5px; line-height: 1.5; }
 
   @media (max-width: 1000px) {
-    .pk-dm { grid-template-columns: 1fr; padding: 16px 20px 48px; }
-    .dm-panel { min-height: 0; padding: 28px 20px 24px; }
-    .dm-preview { min-height: 420px; }
+    .pk-dm { grid-template-columns: 1fr; padding: 8px 20px 48px; gap: 16px; }
+    .dm-card { position: static; padding: 24px 24px 20px; }
+    /* Phones and tablets: a short header, then straight to the calendar */
+    .dm-expect { display: none; }
     .dm-proof { grid-template-columns: 1fr; padding: 0 20px 64px; }
-    /* Before step 2 on a phone, the panel is a teaser under the form */
-    .pk-dm:not(.is-step2) .dm-panel-head { margin-bottom: 20px; }
   }
   @media (max-width: 640px) {
     .pk-nav-inner { padding: 16px 20px; }
-    .dm-card { padding: 28px 20px 24px; border-radius: 14px; }
-    .dm-form { grid-template-columns: 1fr; }
-    .dm-field.half { grid-column: 1 / -1; }
-    .dm-preview { min-height: 340px; padding: 16px; }
-    .dm-preview-inner { inset: 16px; }
-    .dm-days { grid-template-columns: repeat(5, 1fr); }
-    .dm-days .dm-day:nth-child(n+6) { display: none; }
-    .dm-times { grid-template-columns: repeat(2, 1fr); }
-    .dm-panel { border-radius: 14px; padding: 24px 12px 16px; }
-    .dm-panel-head { padding: 0 8px; }
+    .pk-dm { padding: 4px 12px 40px; }
+    .dm-card { background: none; border: 0; padding: 4px 8px 0; }
+    .dm-card h1 { font-size: 28px; }
+    .dm-lede { font-size: 15px; }
+    .dm-panel { border-radius: 14px; padding: 18px 8px 14px; }
+    .dm-panel-head { margin: 0 8px 12px; }
+    .dm-panel-head span:last-child { display: none; }
     .dm-cal, .dm-cal iframe { min-height: 1000px; height: 1000px; }
-    /* On a phone, step 2 puts the calendar first */
-    .pk-dm.is-step2 .dm-panel { order: -1; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .is-step2 .dm-cal { animation: none; }
     .dm-cal .pk-cal-spinner span { animation: none; opacity: .6; }
   }
 </style>
@@ -280,108 +154,21 @@
 
 <main class="pk-dm" id="dm">
   <section class="dm-card" aria-labelledby="dm-title">
-    <div class="dm-steps mono" aria-hidden="true">
-      <div class="dm-step is-on" id="dm-step1"><b>01</b>Your details</div>
-      <div class="dm-step" id="dm-step2"><b>02</b>Pick a time</div>
-    </div>
-
+    <span class="dm-eyebrow mono">Book a demo · 45 min</span>
     <h1 id="dm-title">See Packr on <em>your</em> warehouse</h1>
-    <p class="dm-lede dm-lede-1">Tell us about your 3PL, then pick a time for a 45-minute call. We'll plug into your WMS and walk your real numbers — no slides.</p>
-
-    <form class="dm-form" id="dm-form" novalidate>
-      <div class="dm-field half">
-        <label for="f-first">First name</label>
-        <input id="f-first" name="first" autocomplete="given-name" required maxlength="60">
-        <span class="dm-err">Add your first name</span>
-      </div>
-      <div class="dm-field half">
-        <label for="f-last">Last name</label>
-        <input id="f-last" name="last" autocomplete="family-name" required maxlength="60">
-        <span class="dm-err">Add your last name</span>
-      </div>
-      <div class="dm-field full">
-        <label for="f-email">Work email</label>
-        <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120" placeholder="you@your3pl.com">
-        <span class="dm-err">Enter a valid email</span>
-      </div>
-      <div class="dm-field full">
-        <label for="f-company">3PL name</label>
-        <input id="f-company" name="company" autocomplete="organization" required maxlength="100">
-        <span class="dm-err">Add your company</span>
-      </div>
-      <div class="dm-field half">
-        <label for="f-wms">WMS</label>
-        <select id="f-wms" name="wms" required>
-          <option value="" disabled selected>Choose one</option>
-          <option>ShipHero</option>
-          <option>Extensiv (3PL Central)</option>
-          <option>Logiwa</option>
-          <option>Deposco</option>
-          <option>Packiyo</option>
-          <option>In-house / custom</option>
-          <option>Other</option>
-        </select>
-        <span class="dm-err">Pick your WMS</span>
-      </div>
-      <div class="dm-field half">
-        <label for="f-support">Support tool</label>
-        <select id="f-support" name="support">
-          <option value="" selected>Optional</option>
-          <option>Email / shared inbox</option>
-          <option>Slack channels</option>
-          <option>Zendesk</option>
-          <option>Gorgias</option>
-          <option>HubSpot</option>
-          <option>Freshdesk</option>
-          <option>Other</option>
-        </select>
-      </div>
-      <div class="dm-field full">
-        <label for="f-source">How did you hear about us?</label>
-        <select id="f-source" name="source">
-          <option value="" selected>Optional</option>
-          <option>LinkedIn</option>
-          <option>Facebook / Instagram</option>
-          <option>Google search</option>
-          <option>ShipHero</option>
-          <option>Referral from a 3PL</option>
-          <option>Event or podcast</option>
-          <option>Other</option>
-        </select>
-      </div>
-
-      <button type="submit" class="pk-btn pk-btn-ink dm-submit">Continue to pick a time <svg class="ic" width="18" height="18"><use href="#i-arrow-r"/></svg></button>
-      <p class="dm-fine">We only use this to prepare your demo. See our <a href="/privacy">Privacy Policy</a>.</p>
-    </form>
-
-    <div class="dm-summary" id="dm-summary" aria-live="polite">
-      <dl id="dm-summary-list"></dl>
-      <button type="button" class="dm-edit" id="dm-edit">Edit details</button>
-      <ul class="dm-expect">
-        <li>A live walkthrough on a WMS sandbox, shaped by what you told us.</li>
-        <li>Your SLA, shipping-error and response-time numbers, not a slide deck.</li>
-        <li>Pricing and next steps, if it's a fit — no pressure if it isn't.</li>
-      </ul>
-    </div>
+    <p class="dm-lede">Pick a time that works. We'll plug into your WMS and walk your real numbers — no slides.</p>
+    <ul class="dm-expect">
+      <li><span><b>Live on a WMS sandbox,</b> shaped around your brands and how your team supports them today.</span></li>
+      <li><span><b>Your numbers, not a deck:</b> same-day ship rate, shipping errors and response times.</span></li>
+      <li><span><b>Pricing and next steps,</b> if it's a fit — no pressure if it isn't.</span></li>
+    </ul>
   </section>
 
   <section class="dm-panel" aria-label="Pick a time">
-    <div class="dm-panel-head">
-      <span class="mono" id="dm-panel-eyebrow">Step 02 · Pick a time</span>
-      <p>One place for every brand conversation, <em>wired into your WMS</em> — so your team answers in seconds, not hours.</p>
+    <div class="dm-panel-head"><span class="mono">Pick a time</span><span>Times show in your time zone</span></div>
+    <div class="dm-cal" id="dm-cal">
+      <div class="pk-cal-spinner" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
-
-    <div class="dm-preview" aria-hidden="true">
-      <div class="dm-preview-inner">
-        <h3>What's a good time? <span class="mono">Video call</span></h3>
-        <div class="dm-days" id="dm-days"></div>
-        <p class="dm-preview-date" id="dm-preview-date"></p>
-        <div class="dm-times"><span>9:00 am</span><span>10:30 am</span><span>11:00 am</span><span>1:00 pm</span><span>2:30 pm</span><span>4:00 pm</span></div>
-      </div>
-      <span class="dm-lock mono"><svg width="14" height="14"><use href="#i-lock"/></svg>Unlocks after you continue</span>
-    </div>
-
-    <div class="dm-cal" id="dm-cal"></div>
     <p class="dm-fallback">Calendar not loading? <a href="https://calendly.com/packr-demo/30min" id="dm-direct">Open it on Calendly</a></p>
   </section>
 </main>
@@ -429,25 +216,18 @@ src="https://www.facebook.com/tr?id=1798575798074570&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
 
-<script src="/tracking.js?v=8"></script>
+<script src="/tracking.js?v=9"></script>
 
 <script>
-/* Step 1 is our form; step 2 is Calendly inline, prefilled from it so the
-   visitor never types their name twice. Calendly's event has one custom
-   question (a1: "What WMS does your 3PL use? What are you currently using
-   for customer support?"), so the rest of the form rides along in that
-   answer. Booking → tracking.js (Schedule + /booked), as on every page. */
+/* Calendly inline from the first paint, built here (no widget.js), after
+   tracking.js so the visit's UTM tags are known. Booking → tracking.js
+   (Lead + Schedule, then /booked). ?lp=<theme> means the visitor came from
+   an ad landing page: lp.js then sends the booking to /lp/thanks instead. */
 (() => {
   'use strict';
   const CAL_URL = 'https://calendly.com/packr-demo/30min';
-  const STORE = 'pk_demo_form';
-  const LEAD_HOOK = 'https://hooks.zapier.com/hooks/catch/29730272/C3Kc8KGI352NrP9gE/';
   const here = new URLSearchParams(window.location.search);
-  const $ = (id) => document.getElementById(id);
-  const root = $('dm');
-  const form = $('dm-form');
 
-  // ?lp=<theme>: came from an ad landing page; lp.js sends bookings to /lp/thanks.
   const lp = (here.get('lp') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40);
   if (lp) {
     document.body.setAttribute('data-lp', lp);
@@ -456,210 +236,54 @@ src="https://www.facebook.com/tr?id=1798575798074570&ev=PageView&noscript=1"
     document.body.appendChild(s);
   }
 
-  /* ---- the blurred preview: the next seven weekdays ---- */
-  (function preview() {
-    const days = $('dm-days');
-    const d = new Date();
-    const out = [];
-    while (out.length < 7) {
-      d.setDate(d.getDate() + 1);
-      if (d.getDay() !== 0 && d.getDay() !== 6) out.push(new Date(d));
-    }
-    out.forEach((day, i) => {
-      const el = document.createElement('div');
-      el.className = 'dm-day' + (i === 2 ? ' is-sel' : '');
-      el.innerHTML = '<span class="mono"></span><b></b>';
-      el.firstChild.textContent = day.toLocaleDateString('en-US', { weekday: 'short' });
-      el.lastChild.textContent = day.getDate();
-      days.appendChild(el);
-    });
-    $('dm-preview-date').textContent =
-      out[2].toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  })();
-
-  /* ---- remember the form for this tab (back button, refresh) ---- */
-  const fields = ['first', 'last', 'email', 'company', 'wms', 'support', 'source'];
-  function read() {
-    const v = {};
-    fields.forEach((k) => { v[k] = (form.elements[k].value || '').trim(); });
-    return v;
-  }
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
-    if (saved) fields.forEach((k) => { if (saved[k]) form.elements[k].value = saved[k]; });
-  } catch (_) { /* storage blocked */ }
-
-  /* ---- validation ---- */
-  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  function check(el) {
-    const v = el.value.trim();
-    const bad = el.required && (!v || (el.type === 'email' && !EMAIL.test(v)));
-    el.closest('.dm-field').classList.toggle('has-error', bad);
-    el.setAttribute('aria-invalid', bad ? 'true' : 'false');
-    return !bad;
-  }
-  form.addEventListener('blur', (e) => {
-    if (e.target.matches('input, select') && e.target.value) check(e.target);
-  }, true);
-  form.addEventListener('input', (e) => {
-    const f = e.target.closest('.dm-field');
-    if (f && f.classList.contains('has-error')) check(e.target);
+  // Calendly's embed params (Packr colours, no duplicate event header), then
+  // this page's utm_*, then the visit's stored tags.
+  const params = new URLSearchParams({
+    embed_domain: window.location.host,
+    embed_type: 'Inline',
+    hide_gdpr_banner: '1',
+    hide_event_type_details: '1',
+    hide_landing_page_details: '1',
+    primary_color: '5c624b',
+    text_color: '23231a',
   });
-
-  /* ---- Calendly URL: prefill + embed params + the visit's UTM tags ---- */
-  function calendlyParams(v) {
-    const p = new URLSearchParams({
-      embed_domain: window.location.host,
-      embed_type: 'Inline',
-      hide_gdpr_banner: '1',
-      hide_event_type_details: '1',
-      hide_landing_page_details: '1',
-      primary_color: '5c624b',
-      text_color: '23231a',
-      name: (v.first + ' ' + v.last).trim(),
-      email: v.email,
+  here.forEach((v, k) => { if (/^utm_/.test(k)) params.set(k, v.slice(0, 200)); });
+  try {
+    const utm = window.pkUtm && window.pkUtm.calendly(CAL_URL + '?' + here.toString());
+    Object.entries(utm || {}).forEach(([k, v]) => {
+      params.set(k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()), v);
     });
-    const a1 = [
-      'WMS: ' + v.wms,
-      v.support && 'Support today: ' + v.support,
-      'Company: ' + v.company,
-      v.source && 'Heard via: ' + v.source,
-    ].filter(Boolean).join(' · ');
-    p.set('a1', a1.slice(0, 1000));
-    here.forEach((val, k) => { if (/^utm_/.test(k)) p.set(k, val.slice(0, 200)); });
-    try {
-      const utm = window.pkUtm && window.pkUtm.calendly(CAL_URL + '?' + here.toString());
-      Object.entries(utm || {}).forEach(([k, val]) => {
-        p.set(k.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()), val);
-      });
-    } catch (_) { /* book without tags */ }
-    return p;
-  }
+  } catch (_) { /* book without tags */ }
 
-  let frame = null;
-  function showCalendly(v) {
-    const params = calendlyParams(v);
-    const src = CAL_URL + '?' + params.toString();
-    const host = $('dm-cal');
-    if (frame && frame.dataset.src === src) return;
-    host.innerHTML = '<div class="pk-cal-spinner" aria-hidden="true"><span></span><span></span><span></span></div>';
-    frame = document.createElement('iframe');
-    frame.title = 'Pick a demo time — Calendly';
-    frame.dataset.src = src;
-    frame.src = src;
-    frame.addEventListener('load', () => {
-      const s = host.querySelector('.pk-cal-spinner');
-      if (s) s.remove();
-    });
-    host.appendChild(frame);
+  const host = document.getElementById('dm-cal');
+  const frame = document.createElement('iframe');
+  frame.src = CAL_URL + '?' + params.toString();
+  frame.title = 'Book a demo — Calendly';
+  frame.addEventListener('load', () => {
+    const spinner = host.querySelector('.pk-cal-spinner');
+    if (spinner) spinner.remove();
+  });
+  host.appendChild(frame);
 
-    const direct = new URL(CAL_URL);
-    params.forEach((val, k) => { if (!/^(embed_|hide_)/.test(k)) direct.searchParams.set(k, val); });
-    $('dm-direct').href = direct.toString();
-  }
-
-  // Calendly reports its content height: grow the frame so the page scrolls.
+  // Calendly reports its content height: size the frame to it so the page,
+  // not a frame inside it, scrolls (the smoothest on phones).
   window.addEventListener('message', (e) => {
-    if (!frame || e.source !== frame.contentWindow || !e.data) return;
+    if (e.source !== frame.contentWindow || !e.data) return;
     if (e.data.event !== 'calendly.page_height') return;
     const h = parseInt(e.data.payload && e.data.payload.height, 10);
     if (h > 300 && h < 4000) {
       frame.style.height = h + 'px';
-      $('dm-cal').style.minHeight = h + 'px';
+      host.style.minHeight = h + 'px';
     }
   });
 
-  function summary(v) {
-    const rows = [
-      ['Name', v.first + ' ' + v.last],
-      ['Email', v.email],
-      ['3PL', v.company],
-      ['WMS', v.wms],
-    ];
-    if (v.support) rows.push(['Support', v.support]);
-    const dl = $('dm-summary-list');
-    dl.textContent = '';
-    rows.forEach(([k, val]) => {
-      const dt = document.createElement('dt'); dt.textContent = k;
-      const dd = document.createElement('dd'); dd.textContent = val;
-      dl.append(dt, dd);
-    });
+  // Same-tab fallback keeps the visit's tags.
+  const direct = document.getElementById('dm-direct');
+  if (direct) {
+    const u = new URL(CAL_URL);
+    params.forEach((v, k) => { if (!/^(embed_|hide_)/.test(k)) u.searchParams.set(k, v); });
+    direct.href = u.toString();
   }
-
-  function step(n) {
-    root.classList.toggle('is-step2', n === 2);
-    $('dm-step1').className = 'dm-step' + (n === 1 ? ' is-on' : ' is-done');
-    $('dm-step2').className = 'dm-step' + (n === 2 ? ' is-on' : '');
-  }
-
-  /* ---- funnel events ---- */
-  function capture(event, props) {
-    try { if (window.posthog && window.posthog.capture) window.posthog.capture(event, props || {}); } catch (_) {}
-    try { if (typeof window.clarity === 'function') window.clarity('event', event); } catch (_) {}
-  }
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const els = ['first', 'last', 'email', 'company', 'wms'].map((k) => form.elements[k]);
-    const ok = els.map(check).every(Boolean);
-    if (!ok) {
-      const firstBad = els.find((el) => el.getAttribute('aria-invalid') === 'true');
-      if (firstBad) firstBad.focus();
-      capture('demo_form_invalid');
-      return;
-    }
-    const v = read();
-    try { sessionStorage.setItem(STORE, JSON.stringify(v)); } catch (_) {}
-
-    // A lead whether or not they book: Meta Lead once per tab, PostHog person.
-    try {
-      if (!sessionStorage.getItem('pk_lead_fired') && window.pkTrack) {
-        window.pkTrack.lead();
-        sessionStorage.setItem('pk_lead_fired', '1');
-      }
-    } catch (_) {}
-    try {
-      if (window.posthog && window.posthog.identify) {
-        window.posthog.identify(v.email.toLowerCase(), {
-          email: v.email, name: v.first + ' ' + v.last, company: v.company,
-          wms: v.wms, support_tool: v.support || null, heard_via: v.source || null,
-        });
-      }
-    } catch (_) {}
-    capture('demo_form_submitted', { wms: v.wms, support_tool: v.support || null, heard_via: v.source || null });
-
-    // Zapier ("Packr Demo Form → No Booking SMS Alert"): waits 30 min, checks
-    // Calendly for a booking under this email, and texts the team if none.
-    // Once per email per tab, so "Edit details" doesn't send a second alert.
-    try {
-      const sentKey = 'pk_demo_lead_sent:' + v.email.toLowerCase();
-      if (!sessionStorage.getItem(sentKey)) {
-        const body = new URLSearchParams({
-          first: v.first, last: v.last, email: v.email, company: v.company,
-          wms: v.wms, support: v.support, source: v.source, page: location.pathname,
-        });
-        const utm = calendlyParams(v);
-        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => {
-          if (utm.get(k)) body.set(k, utm.get(k));
-        });
-        const ok = navigator.sendBeacon && navigator.sendBeacon(LEAD_HOOK, body);
-        if (!ok) fetch(LEAD_HOOK, { method: 'POST', body, mode: 'no-cors', keepalive: true }).catch(() => {});
-        sessionStorage.setItem(sentKey, '1');
-      }
-    } catch (_) { /* never block booking */ }
-
-    summary(v);
-    showCalendly(v);
-    step(2);
-    if (window.matchMedia('(max-width: 1000px)').matches) {
-      document.querySelector('.dm-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-
-  $('dm-edit').addEventListener('click', () => {
-    step(1);
-    form.elements.first.focus();
-  });
 })();
 </script>
 
