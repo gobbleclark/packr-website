@@ -24,7 +24,7 @@
 
   if (!utm.utm_campaign) utm.utm_campaign = `lp-${theme}`;
 
-  document.querySelectorAll('a[href*="calendly.com"], a[href*="app.packr.io/start"]').forEach((a) => {
+  document.querySelectorAll('a[href^="/demo"], a[href*="calendly.com"], a[href*="app.packr.io/start"]').forEach((a) => {
     const url = new URL(a.href);
     Object.entries(utm).forEach(([k, v]) => {
       if (!url.searchParams.has(k)) url.searchParams.set(k, v);

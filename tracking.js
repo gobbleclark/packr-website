@@ -181,7 +181,9 @@
     try {
       var a = e.target && e.target.closest && e.target.closest('a[href]');
       if (!a) return;
-      var kind = a.href.indexOf('calendly.com') !== -1 ? 'demo_cta_clicked'
+      var toDemo = a.href.indexOf('calendly.com') !== -1 ||
+        (a.host === window.location.host && /^\/demo(\.html)?$/.test(a.pathname));
+      var kind = toDemo ? 'demo_cta_clicked'
         : a.href.indexOf('app.packr.io/start') !== -1 ? 'signup_cta_clicked' : '';
       if (!kind) return;
       ph(kind, {
@@ -252,11 +254,13 @@
       if (counted[key]) return;
       counted[key] = true;
       ph('demo_booked', {
-        booking_source: document.body.hasAttribute('data-lp') ? 'landing_page' : 'popup',
+        booking_source: document.body.hasAttribute('data-lp') ? 'landing_page'
+          : /^\/demo(\.html)?$/.test(window.location.pathname) ? 'demo_page' : 'popup',
         calendly_event_uri: pick(p, 'event.uri'),
         calendly_invitee_uri: pick(p, 'invitee.uri')
       }, true);
-      trackLead();
+      // /demo fires Lead when its form is sent; don't count that visitor twice.
+      if (!load('pk_lead_fired')) trackLead();
       var eventID = trackSchedule();
       store(POPUP_FIRED, JSON.stringify({ at: Date.now(), eventID: eventID }));
 
